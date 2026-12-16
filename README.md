@@ -73,6 +73,9 @@ Running `helm uninstall` removes every Kubernetes resource created by the releas
 
 
 
+## Architecture
+
+```text
 Browser / curl
      |  NodePort 31250
      v
@@ -86,3 +89,4 @@ Browser / curl
 | python-load-generator  | ----------------------------------+
 | 1 replica, ConfigMap   |  (same image, APP_MODE=load-generator)
 +------------------------+
+```
