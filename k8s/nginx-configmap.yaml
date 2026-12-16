@@ -1,0 +1,51 @@
+apiVersion: v1
+data:
+  default.conf: |-
+    server {
+        listen 80;
+        server_name _;
+
+        location / {
+            root /usr/share/nginx/html;
+            index index.html;
+        }
+
+        location /api/ {
+            proxy_pass http://python-backend:8123;
+            proxy_set_header Host $host;
+            proxy_read_timeout 60s;
+        }
+
+        location = /health {
+            proxy_pass http://python-backend:8123;
+        }
+    }
+  index.html: |-
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+      <meta charset="utf-8">
+      <title>Kubernetes homework</title>
+    </head>
+    <body>
+      <h1>Kubernetes homework</h1>
+      <p>Nginx frontend + Python (Flask) backend</p>
+      <button onclick="call('/api/message')">Get message</button>
+      <button onclick="call('/api/info')">Get backend info</button>
+      <button onclick="call('/api/compute?seconds=5')">Run computation (5 s)</button>
+      <pre id="out">Click a button.</pre>
+      <script>
+        function call(path) {
+          var out = document.getElementById('out');
+          out.textContent = 'Loading...';
+          fetch(path).then(function (r) { return r.text(); })
+            .then(function (t) { out.textContent = t; })
+            .catch(function (e) { out.textContent = 'Error: ' + e; });
+        }
+      </script>
+    </body>
+    </html>
+kind: ConfigMap
+metadata:
+  name: nginx-config
+  namespace: hpccfi
