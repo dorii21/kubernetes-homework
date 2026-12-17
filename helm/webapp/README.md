@@ -1,13 +1,13 @@
 # Helm chart: `hpccfiHW`
 
-Ez a chart a teljes házi feladat alkalmazását telepíti Kubernetesre: az Nginx frontendet, a Python backendet, a terheléskeltőt és a HPA-t.
+Ez a chart a teljes feladat alkalmazását telepíti Kubernetesre: az Nginx frontendet, a Python backendet, a terheléskeltőt és a HPA-t.
 
 ## Mi az a Helm?
 
-A Helm a Kubernetes "csomagkezelője". A chart egy csomag, amiben **sablonok** (templates) és **értékek** (values) vannak. A sablonok olyan YAML fájlok, amikben változók állnak (pl. `{{ .Values.python.replicas }}`). Az értékeket a `values.yaml` adja meg. Egy parancs telepíti az egészet, és egy másik törli.
+A Helm a Kubernetes "csomagkezelője". A chart egy csomag, amiben sablonok (templates) és értékek (values) vannak. A sablonok olyan YAML fájlok, amikben változók állnak (pl. `{{ .Values.python.replicas }}`). Az értékeket a `values.yaml` adja meg. Egy parancs telepíti az egészet, és egy másik törli.
 
 - **Chart:** maga a csomag (ez a mappa)
-- **Release:** a chart egy telepített példánya. A mi release-ünk neve: `webapp`
+- **Release:** a chart egy telepített példánya. A release neve: `webapp`
 - **Revision:** minden telepítés vagy frissítés új számot kap (1, 2, 3, ...)
 
 ## Mit tartalmaz a chart?
@@ -23,7 +23,7 @@ A Helm a Kubernetes "csomagkezelője". A chart egy csomag, amiben **sablonok** (
 | `load-generator-configmap.yaml` | `load-generator-config` ConfigMap |
 | `load-generator-deployment.yaml` | `python-load-generator` Deployment |
 
-**Nem** része a chartnak a namespace. Azt a `--create-namespace` kapcsoló hozza létre telepítéskor.
+Nem része a chartnak a namespace. Azt a `--create-namespace` kapcsoló hozza létre telepítéskor.
 
 ## Beállítások (`values.yaml`)
 
@@ -31,7 +31,7 @@ Minden fontos beállítás itt módosítható, a sablonokhoz nem kell nyúlni.
 
 | Érték | Alapérték | Jelentése |
 |---|---|---|
-| `python.image.repository` | `dori04/python-homework` | A Python image neve (a terheléskeltő is ezt használja) |
+| `python.image.repository` | `dori04/python-homework` | A Python image neve (a load generator is ezt használja) |
 | `python.image.tag` | `"1.0"` | Az image verziója |
 | `python.replicas` | `2` | A backend kezdeti podszáma |
 | `python.service.port` | `8123` | A backend Service portja (a ConfigMapban és az Nginx beállításban is ezt használja a chart) |
@@ -48,18 +48,18 @@ Minden fontos beállítás itt módosítható, a sablonokhoz nem kell nyúlni.
 | `nginx.service.nodePort` | `31250` | A kívülről elérhető port |
 | `nginx.resources.requests.cpu` / `.memory` | `50m` / `64Mi` | Nginx request |
 | `nginx.resources.limits.cpu` / `.memory` | `250m` / `128Mi` | Nginx limit |
-| `loadGenerator.replicas` | `1` | A terheléskeltő podjainak száma |
-| `loadGenerator.resources.requests.cpu` / `.memory` | `50m` / `64Mi` | Terheléskeltő request |
-| `loadGenerator.resources.limits.cpu` / `.memory` | `200m` / `128Mi` | Terheléskeltő limit |
+| `loadGenerator.replicas` | `1` | A load generator podjainak száma |
+| `loadGenerator.resources.requests.cpu` / `.memory` | `50m` / `64Mi` | Load generator request |
+| `loadGenerator.resources.limits.cpu` / `.memory` | `200m` / `128Mi` | Load generator limit |
 | `loadGenerator.config.requestInterval` | `1` | Várakozás két kérés-csomag között (mp) |
 | `loadGenerator.config.computeDuration` | `5` | Egy számolás hossza (mp) |
 | `loadGenerator.config.concurrentRequests` | `3` | Egyszerre induló kérések száma |
 
-A kezdeti terhelés (3 kérés × 5 mp, 1 mp szünet) elég nagy ahhoz, hogy a HPA a telepítés után hamar felskálázzon. Ez a feladat kezdőértéke. Ha a 2 replikás nyugalmi állapotot szeretnéd látni, csökkentsd a terhelést a `values.yaml`-ban (pl. `computeDuration: 1`, `concurrentRequests: 1`, `requestInterval: 30`), és futtasd újra a telepítést.
+A kezdeti terhelés (3 kérés × 5 mp, 1 mp szünet) elég nagy ahhoz, hogy a HPA a telepítés után hamar felskálázzon. Ez a feladat kezdőértéke. A 2 replikás nyugalmi állapothoz csökkenteni kell a terhelést a `values.yaml`-ban (pl. `computeDuration: 1`, `concurrentRequests: 1`, `requestInterval: 30`), és újra futtatni a telepítést.
 
 ## Használat
 
-A parancsokat a projekt gyökeréből add ki (`kubernetes-homework`). A `deploy.sh` Git Bash-ben fut, a többi PowerShellben is.
+A parancsokat a projekt gyökeréből kell kiadni (`kubernetes-homework`). A `deploy.sh` Git Bash-ben fut, a többi PowerShellben is.
 
 ### Ellenőrzés és előnézet
 
@@ -82,7 +82,7 @@ A script ellenőrzi, hogy van-e `helm`, majd lefuttatja:
 helm upgrade --install webapp ./helm/webapp --namespace hpccfi --create-namespace
 ```
 
-Ez **telepít**, ha a release még nincs meg, és **frissít**, ha már létezik. Ezért ugyanaz a parancs szolgál mindkét célra. A végén kiírja a release állapotát.
+Ez telepít, ha a release még nincs meg, és frissít, ha már létezik. Ezért ugyanaz a parancs szolgál mindkét célra. A végén kiírja a release állapotát.
 
 ### A release vizsgálata
 
@@ -103,7 +103,7 @@ kubectl get all -n hpccfi
 ./deploy.sh
 ```
 
-A Helm új revíziót készít. A `load-generator-configmap.yaml` és az `nginx-configmap.yaml` tartalmát egy `checksum/config` annotáció követi a Deployment sablonjában, ezért **ha a ConfigMap változik, a podok maguktól újraindulnak** és az új beállítást használják.
+A Helm új revíziót készít. A `load-generator-configmap.yaml` és az `nginx-configmap.yaml` tartalmát egy `checksum/config` annotáció követi a Deployment sablonjában, ezért ha a ConfigMap változik, a podok maguktól újraindulnak és az új beállítást használják.
 
 Ellenőrzés:
 
@@ -134,13 +134,3 @@ helm uninstall webapp -n hpccfi
 
 **Mit töröl?** A release összes erőforrását: Deploymenteket, ReplicaSeteket, podokat, Service-eket, a HPA-t és a ConfigMapeket.  
 **Mi marad?** A `hpccfi` namespace, mert nem a chart része. Az alkalmazás a `./deploy.sh`-val újra telepíthető.
-
-## Gyakori problémák
-
-| Hiba | Ok | Megoldás |
-|---|---|---|
-| `invalid ownership metadata` | A `kubectl apply`-jal telepített, régi erőforrások még élnek | `kubectl delete -f k8s\`, majd újra `./deploy.sh` |
-| `deploy.sh: bad interpreter` | A fájl sorvége CRLF | Git Bash-ben: `sed -i 's/\r$//' deploy.sh` |
-| `directory name ... and chart name ... must be the same` | A `helm lint` szerint a mappa neve és a chart neve eltér | Nevezd át a mappát `helm/hpccfiHW`-re, és írd át a `CHART=` sort a `deploy.sh`-ban |
-| `provided port is already allocated` | A 31250-es NodePortot más használja | Válassz másik portot, és írd át a `nginx.service.nodePort` értékét |
-| A HPA `<unknown>` értéket mutat | A metrics-server nem fut | `kubectl top nodes` és `kubectl get pods -n kube-system` |
