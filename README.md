@@ -484,7 +484,7 @@ A Helm működése szerint a parancs után a `kubectl get all -n hpccfi` üres l
 | 1 | Frontend elérése | Az Nginx visszaadja a HTML oldalt | [1.png](screenshots/1.png) |
 | 2 | `/api/message` hívása | A Python JSON-t ad | [message2.png](screenshots/message2.png) |
 | 3 | `/api/info` többször | Különböző hostname-ek látszanak | [info.png](screenshots/info.png) |
-| 4 | `/api/compute` hívása | CPU-igényes számolás fut | Szöveges: a terheléskeltő ezt a végpontot hívja, és ettől nőtt a backend podok CPU-ja ([high2.png](screenshots/high2.png)). A frontend "Run computation" gombja ugyanezt hívja. |
+| 4 | `/api/compute` hívása | CPU-igényes számolás fut | A terheléskeltő ezt a végpontot hívja, és ettől nőtt a backend podok CPU-ja ([high2.png](screenshots/high2.png)). A frontend "Run computation" gombja ugyanezt hívja. |
 | 5 | Backend replikák | Legalább 2 Python pod fut | [medium1.png](screenshots/medium1.png) (HPA: 2 replika), [2.png](screenshots/2.png) |
 | 6 | Erőforrás-fogyasztás | CPU és memória metrikák elérhetők | [low2.png](screenshots/low2.png), [medium2.png](screenshots/medium2.png), [high2.png](screenshots/high2.png) |
 | 7 | Terhelés növelése | A Python CPU-ja nő | [high2.png](screenshots/high2.png) |
