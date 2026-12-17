@@ -44,7 +44,7 @@ Ez egy egyszerű, kétrétegű webalkalmazás, amit Kubernetesen futtatunk. A b�
  
 | Téma | Választás |
 |---|---|
-| Namespace | `hpccfi` (a 10.3 pont szerint minden erőforrás a Neptun-kódos namespace-ben van). A feladat néhány helyen `webapp` namespace-t említ, ez ellentmond a 10.3-nak, ezért a `webapp` a Helm release neve lett. |
+| Namespace | `hpccfi` (a 10.3 pont szerint minden erőforrás a Neptun-kódos namespace-ben van). |
 | Backend Service port | `8123` (ClusterIP) |
 | Nginx NodePort | `31250` |
 | Image | `dori04/python-homework:1.0` (frissítéshez `2.0`). |
