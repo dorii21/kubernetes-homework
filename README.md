@@ -21,7 +21,7 @@
  
 ## 1. Az alkalmazás áttekintése
  
-Ez egy egyszerű, kétrétegű webalkalmazás, amit Kubernetesen futtatunk. A böngésző az **Nginx**-hez fordul, az Nginx pedig továbbítja a kéréseket a **Python backendnek**. Egy harmadik, külön program (a **terheléskeltő**) folyamatosan számolási kéréseket küld a backendnek. Ettől megnő a backend CPU-használata, és a Kubernetes **automatikusan több backend példányt indít** (HPA). Az egész alkalmazás egy **Helm chartba** van csomagolva, egy paranccsal telepíthető, frissíthető és törölhető.
+Ez egy egyszerű, kétrétegű webalkalmazás, amit Kubernetesen futtatunk. A böngésző az Nginx-hez fordul, az Nginx pedig továbbítja a kéréseket a Python backendnek. Egy harmadik, külön program (a terheléskeltő) folyamatosan számolási kéréseket küld a backendnek. Ettől megnő a backend CPU-használata, és a Kubernetes automatikusan több backend példányt indít (HPA). Az egész alkalmazás egy Helm chartba van csomagolva, egy paranccsal telepíthető, frissíthető és törölhető.
  
 ### Az alkalmazás részei
  
@@ -44,7 +44,7 @@ Ez egy egyszerű, kétrétegű webalkalmazás, amit Kubernetesen futtatunk. A b�
  
 | Téma | Választás |
 |---|---|
-| Namespace | `hpccfi` (a 10.3 pont szerint minden erőforrás a Neptun-kódos namespace-ben van). A feladat néhány helyen `webapp` namespace-t említ, ez ellentmond a 10.3-nak, ezért a `webapp` a **Helm release neve lett**. |
+| Namespace | `hpccfi` (a 10.3 pont szerint minden erőforrás a Neptun-kódos namespace-ben van). A feladat néhány helyen `webapp` namespace-t említ, ez ellentmond a 10.3-nak, ezért a `webapp` a Helm release neve lett. |
 | Backend Service port | `8123` (ClusterIP) |
 | Nginx NodePort | `31250` |
 | Image | `dori04/python-homework:1.0` (frissítéshez `2.0`). |
@@ -97,9 +97,9 @@ Böngésző / curl
 **Hogyan kommunikálnak az elemek?**
  
 1. A böngésző a `localhost:31250` címen éri el az Nginx-et (NodePort Service).
-2. Az Nginx a Service **DNS nevét** használja: `http://python-backend:8123`. Podok IP-címét sehol nem írtuk be, mert az IP-k változnak, a Service neve viszont állandó.
+2. Az Nginx a Service DNS nevét használja: `http://python-backend:8123`. Podok IP-címét sehol nem írtuk be, mert az IP-k változnak, a Service neve viszont állandó.
 3. A Service szétosztja a kéréseket a Ready állapotú backend podok között.
-4. A terheléskeltő **nem az Nginx-en át**, hanem közvetlenül a `python-backend` Service-t hívja.
+4. A terheléskeltő nem az Nginx-en át, hanem közvetlenül a `python-backend` Service-t hívja.
 5. A HPA a metrics-serverből kapja a backend podok CPU-használatát, és ez alapján növeli vagy csökkenti a podok számát (2 és 5 között).
 6. Az Nginx beállítása és a terheléskeltő paraméterei ConfigMapban vannak, ezért változtatásukhoz nem kell új image-et építeni.
  
@@ -183,7 +183,7 @@ kubectl apply -f k8s\load-generator-deployment.yaml
 kubectl get all -n hpccfi
 ```
  
-A feladat kezdőértékei (3 kérés × 5 mp, 1 mp szünet) rögtön felskáláznák a HPA-t. Hogy a **2 replikás induló állapotot** (A kísérlet) látni lehessen, a terheléskeltőt az `loadtest\low.yaml` alacsony értékeivel indítottuk.
+A feladat kezdőértékei (3 kérés × 5 mp, 1 mp szünet) rögtön felskáláznák a HPA-t. Hogy a 2 replikás induló állapotot (A kísérlet) látni lehessen, a terheléskeltőt az `loadtest\low.yaml` alacsony értékeivel indítottuk.
  
 Törlés (a Helm előtt ezt kell megtenni, mert különben ütköznének az erőforrások):
  
@@ -201,7 +201,7 @@ A `/api/message` végpont válasza (az Nginx-en át a Pythontól):
  
 ![A /api/message válasza](screenshots/message2.png)
  
-A `/api/info` többször hívva **két különböző hostname-et** ad, vagyis a Service szétosztja a kéréseket a két backend pod között:
+A `/api/info` többször hívva két különböző hostname-et ad, vagyis a Service szétosztja a kéréseket a két backend pod között:
  
 ![A /api/info két különböző hostname-mel](screenshots/info.png)
  
@@ -225,7 +225,7 @@ kubectl set image deployment/python-backend python-backend=dori04/python-homewor
 kubectl rollout status deployment/python-backend -n hpccfi
 ```
  
-A Kubernetes **fokozatosan** cseréli le a podokat: előbb elindít egy újat, és csak akkor állítja le a régit, ha az új már kész. Így az alkalmazás közben is elérhető marad.
+A Kubernetes fokozatosan cseréli le a podokat: előbb elindít egy újat, és csak akkor állítja le a régit, ha az új már kész. Így az alkalmazás közben is elérhető marad.
  
 Frissítés előtt (1.0):
  
@@ -236,8 +236,6 @@ Frissítés után (2.0):
 ![Az üzenet a frissítés után](screenshots/message1.png)
  
 A frissítés közbeni podcseréről nem készítettem külön képernyőképet. A végeredményt a fenti két kép mutatja: ugyanaz a cím előbb a régi (`Hello from Python!`), majd az új szöveget (`Hello from Python! v2`) adta vissza. Az alapértelmezett rolling update beállítással, 2 replikánál előbb elindul egy új pod, és csak utána áll le egy régi. Ezért a frissítés alatt is mindig volt Ready állapotú backend pod.
- 
-**Terheléskeltő konfiguráció módosítása.** Lásd az 5. fejezetet.
  
 ---
  
@@ -276,7 +274,7 @@ kubectl apply -f loadtest\medium.yaml
 kubectl rollout restart deployment/python-load-generator -n hpccfi
 ```
  
-A **restart azért kell**, mert a ConfigMapból környezeti változóként átvett értékek a már futó konténerben nem frissülnek.
+A restart azért kell, mert a ConfigMapból környezeti változóként átvett értékek a már futó konténerben nem frissülnek.
  
 Ellenőrzés, hogy az új érték tényleg bekerült a konténerbe (a közepes szint értékei):
  
@@ -307,19 +305,19 @@ A pod-ok CPU-használata a három szinten (`kubectl top pods -n hpccfi`):
 ### 6.2 Kérdések és válaszok
  
 **1. Mi a különbség a CPU request és a CPU limit között?**  
-A **request** az a CPU-mennyiség, amit a pod garantáltan megkap. A Kubernetes ez alapján dönti el, melyik gépre tegye a podot, és a HPA is ehhez viszonyítja a használatot. A **limit** a felső határ, ennél többet a konténer nem használhat.
+A request az a CPU-mennyiség, amit a pod garantáltan megkap. A Kubernetes ez alapján dönti el, melyik gépre tegye a podot, és a HPA is ehhez viszonyítja a használatot. A limit a felső határ, ennél többet a konténer nem használhat.
  
 **2. Mi történik, ha egy konténer a limitnél több CPU-t akar használni?**  
-A konténert **lassítják** (CPU throttling). Nem állítják le és nem indítják újra, csak nem kap több CPU-időt a határnál.
+A konténert lassítják (CPU throttling). Nem állítják le és nem indítják újra, csak nem kap több CPU-időt a határnál.
  
 **3. Mi történik, ha egy konténer túllépi a memória-limitet?**  
-A konténert **leállítják** (`OOMKilled`), és a Kubernetes újraindítja. A memória nem "lassítható", ezért itt a leállítás a következmény.
+A konténert leállítják (`OOMKilled`), és a Kubernetes újraindítja. A memória nem "lassítható", ezért itt a leállítás a következmény.
  
 **4. Miért fontos a CPU request a HPA-nak?**  
-A HPA a **használat és a request hányadosát** számolja százalékban. Ha nincs request, nincs mihez viszonyítani, és a HPA nem tud százalékot számolni. Nálunk a request 100m, a cél 50%, vagyis a HPA akkor skáláz, ha egy pod átlagosan 50m fölött használ.
+A HPA a használat és a request hányadosát számolja százalékban. Ha nincs request, nincs mihez viszonyítani, és a HPA nem tud százalékot számolni. Nálunk a request 100m, a cél 50%, vagyis a HPA akkor skáláz, ha egy pod átlagosan 50m fölött használ.
  
 **5. Melyik komponens fogyasztja a legtöbb CPU-t a magas terhelésnél?**  
-A **Python backend**, mert ő végzi a prímszám-számolást. Az Nginx és a terheléskeltő csak vár és továbbít. A képen is látszik:
+A Python backend, mert ő végzi a prímszám-számolást. Az Nginx és a terheléskeltő csak vár és továbbít. A képen is látszik:
  
 ![kubectl top pods magas terhelésnél](screenshots/high2.png)
  
@@ -347,10 +345,10 @@ Alacsony terhelésnél (a magas terhelés után, amikor a HPA már visszaállt 2
  
 ### 7.2 Hogyan függ össze a request, a kihasználtság és a skálázás?
  
-- **Kihasználtság** = a pod tényleges CPU-használata ÷ a pod CPU requestje. Például 69m használat 100m request mellett 69%.
+- Kihasználtság = a pod tényleges CPU-használata ÷ a pod CPU requestje. Például 69m használat 100m request mellett 69%.
 - A HPA az összes podra átlagolja ezt, és ezt hasonlítja a 50%-os célhoz.
 - A kívánt podszám képlete: **új replikaszám = fölfelé kerekítve (jelenlegi replikaszám × mért % ÷ cél %)**, de mindig a 2 és 5 közé szorítva.
-- A kihasználtság **100% fölé is mehet**, mert a limit (500m) nagyobb a requestnél (100m). Ezért láttunk 427%-ot.
+- A kihasználtság 100% fölé is mehet, mert a limit (500m) nagyobb a requestnél (100m). Ezért láttunk 427%-ot.
 - A HPA nem azonnal ugrik, hanem lépésenként nő, és a metrikák is késnek, ezért a képen 2 → 3 → 5 a változás.
  
 ### 7.3 A–C kísérletek
@@ -359,7 +357,7 @@ Alacsony terhelésnél (a magas terhelés után, amikor a HPA már visszaállt 2
  
 ![HPA alacsony és közepes terhelésnél](screenshots/medium1.png)
  
-Az indulási állapotról (frissen telepítve, alacsony terheléssel) külön képernyőképünk nincs. A fenti HPA-kimenet viszont a terhelés emelése előtti időszakot mutatja: végig `REPLICAS: 2`, és a kihasználtság az 50%-os cél alatt marad. A 2 replikás állapotot a C kísérlet képe is mutatja.
+Az indulási állapotról (frissen telepítve, alacsony terheléssel) nem készítettem külön képernyőképet. A fenti HPA-kimenet viszont a terhelés emelése előtti időszakot mutatja: végig `REPLICAS: 2`, és a kihasználtság az 50%-os cél alatt marad. A 2 replikás állapotot a C kísérlet képe is mutatja.
  
 **B kísérlet: felskálázás.** A terhelést magasra állítottuk. A HPA kimenete (`kubectl get hpa -n hpccfi -w`):
  
@@ -372,9 +370,9 @@ Az indulási állapotról (frissen telepítve, alacsony terheléssel) külön k�
 | 13 perc | 274% / 50% | 3 |
 | 14 perc | 427% / 50% | **5** |
  
-A replikák száma **5-nél megállt**, a maximum fölé nem ment. A terhelt podok CPU-használata közben a limit közelében volt (lásd a `high2.png` képet a 6.2 pontban).
+A replikák száma 5-nél megállt, a maximum fölé nem ment. A terhelt podok CPU-használata közben a limit közelében volt (lásd a `high2.png` képet a 6.2 pontban).
  
-**C kísérlet: leskálázás.** A magas terhelés után visszaállítottuk az alacsony szintet (`kubectl apply -f loadtest\low.yaml` és restart). A HPA nem azonnal, hanem a stabilizációs idő (~ 5 perc) elteltével kezdte csökkenteni a replikák számát, és a Deployment végül visszaállt **2 replikára**. A leskálázás azért lassú, mert a Kubernetes így védi az alkalmazást a hirtelen ingadozástól.
+**C kísérlet: leskálázás.** A magas terhelés után visszaállítottuk az alacsony szintet (`kubectl apply -f loadtest\low.yaml` és restart). A HPA nem azonnal, hanem a stabilizációs idő (~ 5 perc) elteltével kezdte csökkenteni a replikák számát, és a Deployment végül visszaállt 2 replikára. A leskálázás azért lassú, mert a Kubernetes így védi az alkalmazást a hirtelen ingadozástól.
 
 A végeredményt ez a kép mutatja: már csak 2 backend pod fut, kb. 1m CPU-használattal:
  
@@ -413,13 +411,13 @@ Leírja a kívánt állapotot (melyik image, hány replika, mennyi erőforrás),
 Azt figyeli, hogy mindig annyi pod fusson, amennyit a Deployment kér. Ha egy pod eltűnik vagy meghibásodik, a ReplicaSet újat hoz létre.
  
 **Mi a Service szerepe?**  
-Egy **állandó cím és DNS név**, ami mögött a podok cserélődhetnek. Címkék (label) alapján kiválasztja a podokat, és elosztja közöttük a forgalmat. Csak a Ready állapotú podoknak küld kérést.
+Egy állandó cím és DNS név, ami mögött a podok cserélődhetnek. Címkék (label) alapján kiválasztja a podokat, és elosztja közöttük a forgalmat. Csak a Ready állapotú podoknak küld kérést.
  
 **Miért nem romlik el véglegesen az alkalmazás egy pod törlésétől?**  
 A ReplicaSet észreveszi, hogy kevesebb pod fut a kívántnál, és újat indít. Közben a Service a megmaradt podokhoz irányítja a forgalmat, így az alkalmazás elérhető marad.
  
 **Mi történik a HPA replikaszámával, ha törlünk egy Python podot?**  
-A HPA csak a Deployment *kívánt* replikaszámát állítja a CPU alapján. A törölt podot a ReplicaSet pótolja, így a szám rövid időre csökken, aztán visszaáll. (A HPA a nem-Ready podokat nem számolja bele az átlagba.)
+A HPA csak a Deployment kívánt replikaszámát állítja a CPU alapján. A törölt podot a ReplicaSet pótolja, így a szám rövid időre csökken, aztán visszaáll. (A HPA a nem-Ready podokat nem számolja bele az átlagba.)
  
 ---
  
@@ -473,7 +471,7 @@ helm uninstall webapp -n hpccfi
 ```
  
 **Mit töröl?** A release összes erőforrását: a Deploymenteket, ReplicaSeteket, podokat, Service-eket, a HPA-t és a ConfigMapeket.  
-**Mi marad?** A **namespace** (`hpccfi`), mert nem a chart hozta létre ilyen erőforrásként, hanem a `--create-namespace` kapcsoló vagy kézi létrehozás. Az alkalmazás a `./deploy.sh`-val újra telepíthető.
+**Mi marad?** A namespace (`hpccfi`), mert nem a chart hozta létre ilyen erőforrásként, hanem a `--create-namespace` kapcsoló vagy kézi létrehozás. Az alkalmazás a `./deploy.sh`-val újra telepíthető.
  
 A Helm működése szerint a parancs után a `kubectl get all -n hpccfi` üres listát ad, a `kubectl get ns hpccfi` viszont még mutatja a namespace-t, és a `./deploy.sh` újra telepíti az egész alkalmazást.
  
